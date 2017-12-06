@@ -151,4 +151,4 @@ Our test script should look like this now:
 })();
 ```
 
-This covers the very basics for getting started on a script.  The next page will discuss some of the Waze elements that you can use in your script and some basic examples.  We will also look at how using the userscript Waze library WazeWrap can make some aspects of script writing a little easier.
+This covers the very basics for getting started on a script.  In the next section we will look at setting up a tab in the side panel where our script can create controls to toggle settings, save/load settings from the localStorage and using a utility library to make some of the coding easier on us.
