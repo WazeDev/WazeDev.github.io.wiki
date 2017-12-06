@@ -55,7 +55,7 @@ This is where you write your script.  How you write your script is completely up
 
 Bootstrap example:
 
-```
+```javascript
 function bootstrap(tries) {
 	tries = tries || 1;
 
