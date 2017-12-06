@@ -74,19 +74,19 @@ This is where you write your script.  How you write your script is completely up
 
 Bootstrap example:
 
-```
+```javascript
 function bootstrap(tries) {
-	tries = tries || 1;
+    tries = tries || 1;
 
-	if (W && W.map &&
-		W.model && W.loginManager.user &&
-		$ &&
-		W.model.states.top &&
-		window.jscolor &&
-		$('.app.container-fluid.show-sidebar').length > 0) {
-		preinit();
-	} else if (tries < 1000)
-		setTimeout(function () {bootstrap(tries++);}, 200);
+    if (W && W.map &&
+	    W.model && W.loginManager.user &&
+	    $ &&
+	    W.model.states.top &&
+	    window.jscolor &&
+	    $('.app.container-fluid.show-sidebar').length > 0) {
+	        preinit();
+    } else if (tries < 1000)
+	    setTimeout(function () {bootstrap(tries++);}, 200);
 }
 ```
 
