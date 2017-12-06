@@ -9,3 +9,8 @@ In the callbackFunc you will need to detect if you are currently in HN edit mode
 `W.selectionManager.events.register('selectionchanged', this, callbackFunc);`
 
 In your `callbackFunc` you should check if you have any selected items before proceeding (assuming you are going to do something with a Place/Segment once it is selected) since this event fires when something is selected **and** when de-selected.  You can check if you have anything selected with either `W.selectionManager.hasSelectedItems()` or `W.selectionManager.selectedItems.length > 0`.
+
+## User zoomed
+`W.map.events.register("zoomend", null, callbackFunc)`
+
+This event will fire when the user has zoomed in/out in WME, which may need to be caught alongside detecting if they panned the map since it is possible to zoom without moving the map.
