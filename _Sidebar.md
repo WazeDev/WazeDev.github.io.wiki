@@ -1,2 +1,2 @@
 * [Starting your script](https://github.com/WazeDev/WazeDev.github.io/wiki/Starting-your-script)
-* [Create tab and save/load settings](https://github.com/WazeDev/WazeDev.github.io/wiki/Creating-our-tab-and-settings)
+* [Create a tab and save/load settings](https://github.com/WazeDev/WazeDev.github.io/wiki/Creating-our-tab-and-settings)
