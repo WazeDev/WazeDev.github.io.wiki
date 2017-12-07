@@ -12,6 +12,7 @@ At this time there is no way to detect when a redo is done.
 
 ## Save Successful
 `W.model.actionManager.events.register("afterclearactions",null, callbackFunc)`
+
 When a save is successful the `afterclearactions` event will fire. There is no event fired when a save is unsuccessful.
 
 ## Selection Changed
