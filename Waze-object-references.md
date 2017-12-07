@@ -5,6 +5,11 @@ The best method for exploring what is available to interact with WME is to open 
 
 In the callbackFunc you will need to detect if you are currently in HN edit mode, which you can do by checking this variable: `W.editingMediator.attributes.editingHouseNumbers`
 
+## Undo
+`W.model.actionManager.events.register("afterundoaction",null, callbackFunc)`
+"afterundoaction" is triggered anytime the user uses the undo function either via the toolbar or the keyboard shortcut.
+At this time there is no way to detect when a redo is done.
+
 ## Selection Changed
 `W.selectionManager.events.register('selectionchanged', this, callbackFunc);`
 
