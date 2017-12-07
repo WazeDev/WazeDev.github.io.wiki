@@ -26,7 +26,7 @@ Our header will now look like:
 WazeWrap will allow us to do several things with much less code, such as create a tab for our script.  This can be hand coded, as many scripts do, but when it is possible to use a library to accomplish such things, it is beneficial to save the time and gain the additional functionality.  The tab creation functionality in WazeWrap makes adding the tab much easier, but it also allows our script to gracefully handle changing WME units and changing to/from Event Mode.  This is important because when you change either of these things, the side panel gets re-created and we would then have to manually code to re-load the tab and re-set the script settings in the tab.
 
 Let's modify our init method to look like the following
-```
+```javascript
 function init()
     {
         var $section = $("<div>");
