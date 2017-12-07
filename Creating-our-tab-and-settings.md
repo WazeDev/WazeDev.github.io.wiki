@@ -47,3 +47,6 @@ This will set up a variable we can use to define the html for our tab and use Wa
 There are multiple ways to define the html for the page - you are not locked into doing it the same as the above example, it is just **a** way to define the tab html.
 
 Here we create our tab page with a div and the header "Our First Script!".  Next we define a new `WazeWrap.Interface.Tab` and pass it the necessary values. First, the name to display for our tab.  Second, the html for our tab.  The third parameter (`initializeSettings` in our example) is a callback method that will be called when the tab has been created and added to the side panel.  This callback should be used to set the script's tab settings and add event handlers to the settings controls so you can toggle settings in real-time as the user enables/disables them.
+
+Your tab should look like the following:
+![](https://imgur.com/e1guPAb.png)
