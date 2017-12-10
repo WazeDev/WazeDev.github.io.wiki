@@ -16,15 +16,17 @@ var $section = $("<div>");
             '<hr>',
             '<div>',
             '<h3>User Info</h3>',
-            'Username: <span id="wazedevUsername"></span>',
-            'Rank: <span id="wazedevRank"></span>',
-            'Total edits: <span id="wazedevTotalEdits"></span>',
-            'Total points: <span id="wazedevTotalPoints"></span>',
-            'Area manager: <span id="wazedevAM"></span>',
+            'Username: <span id="wazedevUsername"></span></br>',
+            'Rank: <span id="wazedevRank"></span></br>',
+            'Total edits: <span id="wazedevTotalEdits"></span></br>',
+            'Total points: <span id="wazedevTotalPoints"></span></br>',
+            'Area manager: <span id="wazedevAM"></span></br>',
             'Editable areas: <span id="wazedevEditableAreas"></span>',
             '</div>',
             '</div>'
         ].join(' '));
 ```
-We are adding spans so we can easily dynamically add the values from W.loginManager.user and we give them all unique IDs.  I like to use the script name (or abbreviation) + a recognizable name for what it is.  This serves two purposes: 1) It guarantees the ID we use will be unique and 2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
+We are adding spans so we can easily dynamically add the values from W.loginManager.user and we give them all unique IDs.  I like to use the script name (or abbreviation) + a recognizable name for what it is.  This serves two purposes: 
+1) It guarantees the ID we use will be unique
+2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
 
