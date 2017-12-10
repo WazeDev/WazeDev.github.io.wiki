@@ -1,2 +1,30 @@
 Now that we have our tab set up we will start interacting with the Waze object.  You can experiment with this by going to the console (F12) and typing `W.`.  This will bring up a list of all the objects available from W.  Since we are checking for `W.loginManager.user` in our bootstrap, lets pull some information from it and use jQuery to display it in our tab.
 
+First, lets take a look at what information is available from `W.loginManager.user`
+
+![](https://imgur.com/feCJHm5.png)
+
+As you can see, most of the information isn't too useful for us in terms of creating a WME script - the important bits are already displayed in the top of the side panel (username, points and edit count).  Lets recreate this and add a little more information.
+
+First, we are going to need to change our tab so we have a space to add this information.
+
+```javascript
+var $section = $("<div>");
+        $section.html([
+            '<div>',
+            '<h2>Our First Script!</h2>',
+            '<hr>',
+            '<div>',
+            '<h3>User Info</h3>',
+            'Username: <span id="wazedevUsername"></span>',
+            'Rank: <span id="wazedevRank"></span>',
+            'Total edits: <span id="wazedevTotalEdits"></span>',
+            'Total points: <span id="wazedevTotalPoints"></span>',
+            'Area manager: <span id="wazedevAM"></span>',
+            'Editable areas: <span id="wazedevEditableAreas"></span>',
+            '</div>',
+            '</div>'
+        ].join(' '));
+```
+We are adding spans so we can easily dynamically add the values from W.loginManager.user and we give them all unique IDs.  I like to use the script name (or abbreviation) + a recognizable name for what it is.  This serves two purposes: 1) It guarantees the ID we use will be unique and 2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
+
