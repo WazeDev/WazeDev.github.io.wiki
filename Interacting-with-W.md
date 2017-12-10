@@ -30,3 +30,16 @@ We are adding spans so we can easily dynamically add the values from W.loginMana
 1) It guarantees the ID we use will be unique
 2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
 
+So, in order to set these values we need to change our intializeSettings method.  This is the method that gets called once the tab has been created in the side panel, by WazeWrap.  We'll change it to the below in order to fill in the information above.
+
+```javascript
+function initializeSettings()
+    {
+        $('#wazedevUsername').text (W.loginManager.user.userName);
+        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
+        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
+        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
+        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
+    }
+```
