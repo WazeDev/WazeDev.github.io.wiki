@@ -51,3 +51,5 @@ Here we create our tab page with a div and the header "Our First Script!".  Next
 Your tab should look like the following:
 
 ![](https://imgur.com/e1guPAb.png)
+
+In the next section we will start interacting with the Waze object and display some data in our tab.
