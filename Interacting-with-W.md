@@ -26,8 +26,8 @@ var $section = $("<div>");
             '</div>'
         ].join(' '));
 ```
-We are adding spans so we can easily dynamically add the values from W.loginManager.user and we give them all unique IDs.  I like to use the script name (or abbreviation) + a recognizable name for what it is.  This serves two purposes: 
-1) It guarantees the ID we use will be unique
+We are adding spans so we can easily dynamically add the values from `W.loginManager.user` and we give them all unique IDs.  I like to use the script name (or abbreviation) + a recognizable name for what it is.  This serves two purposes: 
+1) It guarantees the ID we use will be unique (don't want to risk stepping on any other script's toes)
 2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
 
 So, in order to set these values we need to change our `intializeSettings` method.  This is the method that gets called once the tab has been created in the side panel, by WazeWrap.  We'll change it to the below in order to fill in the information above.
