@@ -151,4 +151,4 @@ Our test script should look like this now:
 })();
 ```
 
-This covers the very basics for getting started on a script.  In the next section we will look at setting up a tab in the side panel where our script can create controls to toggle settings, using the utility library WazeWrap.
+This covers the very basics for getting started on a script.  In the [next section](https://github.com/WazeDev/WazeDev.github.io/wiki/Creating-our-tab) we will look at setting up a tab in the side panel where our script can create controls to toggle settings, using the utility library WazeWrap.
