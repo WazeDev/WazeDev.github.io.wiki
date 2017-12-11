@@ -52,4 +52,4 @@ Your tab should look like the following:
 
 ![](https://imgur.com/e1guPAb.png)
 
-In the next section we will start interacting with the Waze object and display some data in our tab.
+In the [next section](https://github.com/WazeDev/WazeDev.github.io/wiki/Interacting-with-W) we will start interacting with the Waze object and display some data in our tab.
