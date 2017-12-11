@@ -35,7 +35,7 @@ So, in order to set these values we need to change our `intializeSettings` metho
 ```javascript
 function initializeSettings()
     {
-        $('#wazedevUsername').text (W.loginManager.user.userName);
+        $('#wazedevUsername').text(W.loginManager.user.userName);
         $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
@@ -43,3 +43,4 @@ function initializeSettings()
         $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
     }
 ```
+This is all pretty simple - this is just utilizing jQuery to do a lookup on the span IDs that we set in order to update the text with our user properties.
