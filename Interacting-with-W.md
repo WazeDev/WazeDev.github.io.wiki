@@ -43,4 +43,26 @@ function initializeSettings()
         $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
     }
 ```
-This is all pretty simple - this is just utilizing jQuery to do a lookup on the span IDs that we set in order to update the text with our user properties.
+This is all pretty simple - this is just utilizing jQuery to do a lookup on the span IDs that we set in order to update the text with our user properties.  Lets do something a little more complex - we will add an option to enable/disable the script (default it to off) and when enabled we will draw a red line on top of any selected segments and for Places it will draw on the border of the Place.
+
+First, lets modify our tab to add the Enabled option.  We will add this before our User Info section, as below.  This will give a nice visual break from the enabled option to the rest of the script.
+
+```javascript
+$section.html([
+            '<div>',
+            '<h2>Our First Script!</h2>',
+            '<input type="checkbox" id="wazedevEnabled"><label for="wazedevEnabled">Enabled</label>',
+            '<hr>',
+            '<div>',
+            '<h3>User Info</h3>',
+            'Username: <span id="wazedevUsername"></span></br>',
+            'Rank: <span id="wazedevRank"></span></br>',
+            'Total edits: <span id="wazedevTotalEdits"></span></br>',
+            'Total points: <span id="wazedevTotalPoints"></span></br>',
+            'Area manager: <span id="wazedevAM"></span></br>',
+            'Editable areas: <span id="wazedevEditableAreas"></span>',
+            '</div>',
+            '</div>'
+        ].join(' '));
+```
+
