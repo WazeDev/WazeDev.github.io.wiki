@@ -66,3 +66,18 @@ $section.html([
         ].join(' '));
 ```
 
+With adding this option we are going to want to add a save and load method so we can save this to the browser's `localStorage` and retrieve it into an object that we can use to check against in the script.
+
+Lets start with the save method:
+```javascript
+function saveSettings() {
+        if (localStorage) {
+            var localsettings = {
+                Enabled: settings.Enabled
+            };
+
+            localStorage.setItem("wavedev_Settings", JSON.stringify(localsettings));
+        }
+    }
+```
+We create a saveSettings method and which defines a `localsettings` object which pulls the settings from a `settings` object defined globally in the script. Once the `localsettings` object's settings have been set, set the `localStorage` setting and change the `localsettings` object to JSON as a parameter to the `setItem` method.  Your settings are now stored in localStorage in the browser.
