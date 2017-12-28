@@ -51,7 +51,7 @@ First, lets modify our tab to add the Enabled option.  We will add this before o
 $section.html([
             '<div>',
             '<h2>Our First Script!</h2>',
-            '<input type="checkbox" id="wazedevEnabled"><label for="wazedevEnabled">Enabled</label>',
+            '<input type="checkbox" id="wazedevEnabled" class="wazedevSettingsCheckbox"><label for="wazedevEnabled">Enabled</label>',
             '<hr>',
             '<div>',
             '<h3>User Info</h3>',
@@ -80,4 +80,33 @@ function saveSettings() {
         }
     }
 ```
-We create a saveSettings method and which defines a `localsettings` object which pulls the settings from a `settings` object defined globally in the script. Once the `localsettings` object's settings have been set, set the `localStorage` setting and change the `localsettings` object to JSON as a parameter to the `setItem` method.  Your settings are now stored in localStorage in the browser.
+We create a saveSettings method and which defines a `localsettings` object which pulls the settings from a `settings` object defined globally in the script. Once the `localsettings` object's settings have been set, set the `localStorage` setting and change the `localsettings` object to JSON as a parameter to the `setItem` method.  Your settings are now stored in localStorage in the browser.  Now we need to handle the user enabling/disabling the Enabled checkebox and save it to our settings.
+
+In order to detect when the user changes the Enabled setting, we will add a handler for the change event for the class we added to the checkbox, which we will do using jQuery.  This will automagically pull the settings name from the id that we set (will strip off the first 7 characters since we prefaced it with "wazedev") and set the settings object to the current checkbox status and then save to localStorage.  This will allow you to add multiple checkboxes with properly named id's and using the "wazedevSettingsCheckbox" class and have the setting be automatically detected and saved, without having to write code to do it for every checkbox.
+
+```javascript
+$('.wazedevSettingsCheckbox').change(function() {
+             var settingName = $(this)[0].id.substr(7);
+            settings[settingName] = this.checked;
+            saveSettings();
+        });
+```
+
+This change handler should be added to the end of the `initializeSettings` method.  Our `initializeSettings` method should now look like this:
+```javascript
+function initializeSettings()
+    {
+        $('#wazedevUsername').text(W.loginManager.user.userName);
+        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
+        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
+        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
+        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
+
+        $('.wazedevSettingsCheckbox').change(function() {
+             var settingName = $(this)[0].id.substr(7);
+            settings[settingName] = this.checked;
+            saveSettings();
+        });
+    }
+```
