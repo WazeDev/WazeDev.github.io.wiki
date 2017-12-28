@@ -110,3 +110,138 @@ function initializeSettings()
         });
     }
 ```
+
+Now that we have saving set up, lets get loading working.  For this we will create a `loadSettings` method which will retrieve our script's settings from `localStorage`.  To do this we will use jQuery's `parseJSON` method to parse our `localStorage` settings into an object that we can interact with.  We will then set up an object with default settings, in case a storage object doesn't exist or we have added options to the script that do not exist locally.  We will start with the script disabled, so the user doesn't experience strange behavior after installing/updating (*usually* a good practice, depending on what your script is doing).  Once that is set up, the function will loop the settings object property and add any missing settings to our `settings` object that we will define globally in our script.
+
+```javascript
+function loadSettings() {
+        var loadedSettings = $.parseJSON(localStorage.getItem("wavedev_Settings"));
+        var defaultSettings = {
+            Enabled: false,
+        };
+        settings = loadedSettings ? loadedSettings : defaultSettings;
+        for (var prop in defaultSettings) {
+            if (!settings.hasOwnProperty(prop))
+                settings[prop] = defaultSettings[prop];
+        }
+
+    }
+```
+This method should be called once our script's tab is added to the side bar, before set add any event handlers.  To do this, we will call `loadSettings` at the start of the `initializeSettings` method and then set the Enabled checkbox based on the loaded settings.  In order to set the checkbox state, we will create a helper method called `setChecked` which will make it easy to check/uncheck any checkboxes we use on the settings tab.
+
+```javascript
+    function setChecked(checkboxId, checked) {
+        $('#' + checkboxId).prop('checked', checked);
+    }
+```
+
+We should also now declare our settings object at the top of our script
+```javascript
+    var settings = {};
+```
+
+Our script should now look like this:
+```javascript
+// ==UserScript==
+// @name         WazeDev First Script
+// @namespace    http://tampermonkey.net/
+// @version      0.1
+// @description  Learning to script!
+// @author       You
+// @include      https://beta.waze.com/*
+// @include      https://www.waze.com/forum/*
+// @include      https://www.waze.com/editor*
+// @include      https://www.waze.com/*/editor*
+// @exclude      https://www.waze.com/user/editor*
+// @require      https://greasyfork.org/scripts/24851-wazewrap/code/WazeWrap.js?version=229392
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    var settings = {};
+
+    function bootstrap(tries) {
+        tries = tries || 1;
+
+        if (W && W.map &&
+            W.model && W.loginManager.user &&
+            $ ) {
+            init();
+        } else if (tries < 1000)
+            setTimeout(function () {bootstrap(tries++);}, 200);
+    }
+
+    function init()
+    {
+        var $section = $("<div>");
+        $section.html([
+            '<div>',
+            '<h2>Our First Script!</h2>',
+            '<input type="checkbox" id="wazedevEnabled"><label for="wazedevEnabled">Enabled</label>',
+            '<hr>',
+            '<div>',
+            '<h3>User Info</h3>',
+            'Username: <span id="wazedevUsername"></span></br>',
+            'Rank: <span id="wazedevRank"></span></br>',
+            'Total edits: <span id="wazedevTotalEdits"></span></br>',
+            'Total points: <span id="wazedevTotalPoints"></span></br>',
+            'Area manager: <span id="wazedevAM"></span></br>',
+            'Editable areas: <span id="wazedevEditableAreas"></span>',
+            '</div>',
+            '</div>'
+        ].join(' '));
+
+        new WazeWrap.Interface.Tab('WazeDev', $section.html(), initializeSettings);
+    }
+
+    function initializeSettings()
+    {
+        loadSettings();
+        setChecked('wazedevEnabled', settings.Enabled);
+
+        $('#wazedevUsername').text(W.loginManager.user.userName);
+        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
+        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
+        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
+        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
+
+        $('.wazedevSettingsCheckbox').change(function() {
+             var settingName = $(this)[0].id.substr(7);
+            settings[settingName] = this.checked;
+            saveSettings();
+        });
+    }
+
+    function setChecked(checkboxId, checked) {
+        $('#' + checkboxId).prop('checked', checked);
+    }
+
+    function saveSettings() {
+        if (localStorage) {
+            var localsettings = {
+                Enabled: settings.Enabled
+            };
+
+            localStorage.setItem("wavedev_Settings", JSON.stringify(localsettings));
+        }
+    }
+
+    function loadSettings() {
+        var loadedSettings = $.parseJSON(localStorage.getItem("wavedev_Settings"));
+        var defaultSettings = {
+            Enabled: false,
+        };
+        settings = loadedSettings ? loadedSettings : defaultSettings;
+        for (var prop in defaultSettings) {
+            if (!settings.hasOwnProperty(prop))
+                settings[prop] = defaultSettings[prop];
+        }
+
+    }
+
+    bootstrap();
+})();
+```
