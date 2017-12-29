@@ -179,7 +179,7 @@ Our script should now look like this:
         $section.html([
             '<div>',
             '<h2>Our First Script!</h2>',
-            '<input type="checkbox" id="wazedevEnabled"><label for="wazedevEnabled">Enabled</label>',
+            '<input type="checkbox" id="wazedevEnabled" class="wazedevSettingsCheckbox"><label for="wazedevEnabled">Enabled</label>',
             '<hr>',
             '<div>',
             '<h3>User Info</h3>',
