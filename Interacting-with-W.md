@@ -246,4 +246,4 @@ Our script should now look like this:
 })();
 ```
 
-Our script is now saving & loading the Enabled setting! Hooray!  In the next section we will add drawing of the lines when segments & Places are selected.
+Our script is now saving & loading the Enabled setting! Hooray!  In the [next section](https://github.com/WazeDev/WazeDev.github.io/wiki/Drawing-our-lines) we will add drawing of the lines when segments & Places are selected.
