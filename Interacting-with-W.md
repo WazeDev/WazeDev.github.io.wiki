@@ -1,4 +1,4 @@
-Now that we have our tab set up we will start interacting with the Waze object.  You can experiment with this by going to the console (F12) and typing `W.`.  This will bring up a list of all the objects available from W.  Since we are checking for `W.loginManager.user` in our bootstrap, lets pull some information from it and use jQuery to display it in our tab.
+Now that we have our tab set up we will start interacting with the Waze object.  You can experiment with this by going to the console (F12) and typing `W.`.  This will bring up a list of all the objects available from `W`.  Since we are checking for `W.loginManager.user` in our bootstrap, lets pull some information from it and use jQuery to display it in our tab.
 
 First, lets take a look at what information is available from `W.loginManager.user` by running that in the console.
 
@@ -30,7 +30,7 @@ We are adding spans so we can easily dynamically add the values from `W.loginMan
 1) It guarantees the ID we use will be unique (don't want to risk stepping on any other script's toes)
 2) If someone wants to see what script is modifying/adding the information, you can see this in the ID of the element.
 
-So, in order to set these values we need to change our `intializeSettings` method.  This is the method that gets called once the tab has been created in the side panel, by WazeWrap.  We'll change it to the below in order to fill in the information above.
+So, in order to set these values we need to change our `intializeSettings` method.  This is the method that gets called once the tab has been created in the side panel, by WazeWrap.  We'll change our `initializeSettings` method to the below in order to fill in the information above.
 
 ```javascript
 function initializeSettings()
@@ -245,3 +245,5 @@ Our script should now look like this:
     bootstrap();
 })();
 ```
+
+Our script is now saving & loading the Enabled setting! Hooray!  In the next section we will add drawing of the lines when segments & Places are selected.
