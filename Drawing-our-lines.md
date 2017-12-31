@@ -11,3 +11,16 @@ When enabled:
 When disabled:
 * Detach the event handler
 * Clear the layer we were drawing on
+
+In order to get started we will need to declare our layer variable at the top of the script.
+`var wazedevSelectedLayer;`
+
+Next, at the beginning of our `init` method we will instantiate our layer.  This is done with a new OpenLayers.Layer.Vector object.  To this constructor we will pass the layer name and set the properties.  The properties that we are most concerned about are giving it a unique name (I typically just added two underscores to the same name I passed as the first parameter) and a styleMap if necessary.  For this script we are not going to use a styleMap for the layer, instead we will define a style and pass it to the Openlayers.Feature.Vector that will be drawn. Below will be our layer definition.
+
+Note: You will see many scripts also define a property for `displayInLayerSwitcher` which used to be how you would add a layer to the layer menu.  The way the layer menu is built has changed and this property no longer has any affect, so it can be omitted.
+
+```javascript
+wazedevSelectedLayer = new OL.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
+        W.map.addLayer(wazedevSelectedLayer);
+        wazedevSelectedLayer.setVisibility(true);
+```
