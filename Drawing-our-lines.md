@@ -27,4 +27,13 @@ wazedevSelectedLayer = new OL.Layer.Vector("wazedevSelectedLayer",{uniqueName: "
         wazedevSelectedLayer.setVisibility(true);
 ```
 
-So now we have a layer that we can draw on when the user selects a segment or a Place.  Now we need to set up our event handler for when something is selected/de-selected.
+So now we have a layer that we can draw on when the user selects a segment or a Place.  Now we need to set up our event handler for when something is selected/de-selected.  To do this we use the following:
+
+```javascript
+ W.selectionManager.events.register("selectionchanged", null, callback);
+```
+
+Likewise, to unregister the event:
+```javascript
+ W.selectionManager.events.unregister("selectionchanged", null, callback);
+```
