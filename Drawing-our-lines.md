@@ -88,7 +88,7 @@ function initializeSettings()
 
 Now that we have our event handlers set up, lets create our `drawSelection` method.  This method is simply going to take the last item selected and retrieve its geometry.  The geometry will be used to create a new `OL.Feature.Vector` which is used to add to a layer to create the drawing.  We will create a style which will set the color of the highlight to red, make the line round at the ends, set a width of 12 and we want to set the fill to false so selected Places still show correctly.  Once the `OL.Feature.Vector` is created, you just add it to the layer for it to be drawn on screen.
 
-We check if there are any selected items since this method will fire both when an item is selected and when one is deselected.  When all items are deselected we want to clear the layer.  You will notice that we are not clearing the layer and re-drawing all the selected items.  This will result in the red lines we draw to persist as segments are selected and then one by one deselected.
+We check if there are any selected items since this method will fire both when an item is selected and when one is deselected.  When all items are deselected we want to clear the layer.  You will notice that we are not clearing the layer and re-drawing all the selected items.  This will result in the red lines we draw to persist as segments are selected and then one by one deselected. Two things can be done with this: 1) you could change it so when all items are deselected, the highlight still exists (possibly useful for highlighting routes) or 2) it could be changed so every selection/deselection clears the layer and then loops all selected items and draws them, which would clear the drawing of segments as they are deselected.
 
 ```javascript
 function drawSelection()
@@ -104,4 +104,147 @@ function drawSelection()
         else
             wazedevSelectedLayer.removeAllFeatures();
     }
+```
+
+At this point our script now can:
+* Interact with a 3rd party utility script
+* Create a tab
+* Save & load from `localStorage`
+* React to a setting being toggle to enable/disable script features
+* Create, draw and clear a layer
+* Interact with several WME objects
+
+Our script should now look like the following
+```javascript
+// ==UserScript==
+// @name         WazeDev First Script
+// @namespace    http://tampermonkey.net/
+// @version      0.1
+// @description  Learning to script!
+// @author       You
+// @include      https://beta.waze.com/*
+// @include      https://www.waze.com/forum/*
+// @include      https://www.waze.com/editor*
+// @include      https://www.waze.com/*/editor*
+// @exclude      https://www.waze.com/user/editor*
+// @require      https://greasyfork.org/scripts/24851-wazewrap/code/WazeWrap.js?version=229392
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    var settings = {};
+    var wazedevSelectedLayer;
+
+    function bootstrap(tries) {
+        tries = tries || 1;
+
+        if (W && W.map &&
+            W.model && W.loginManager.user &&
+            $ ) {
+            init();
+        } else if (tries < 1000)
+            setTimeout(function () {bootstrap(tries++);}, 200);
+    }
+
+    function init()
+    {
+        wazedevSelectedLayer = new OL.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
+        W.map.addLayer(wazedevSelectedLayer);
+        wazedevSelectedLayer.setVisibility(true);
+
+        var $section = $("<div>");
+        $section.html([
+            '<div>',
+            '<h2>Our First Script!</h2>',
+            '<input type="checkbox" id="wazedevEnabled" class="wazedevSettingsCheckbox"><label for="wazedevEnabled">Enabled</label>',
+            '<hr>',
+            '<div>',
+            '<h3>User Info</h3>',
+            'Username: <span id="wazedevUsername"></span></br>',
+            'Rank: <span id="wazedevRank"></span></br>',
+            'Total edits: <span id="wazedevTotalEdits"></span></br>',
+            'Total points: <span id="wazedevTotalPoints"></span></br>',
+            'Area manager: <span id="wazedevAM"></span></br>',
+            'Editable areas: <span id="wazedevEditableAreas"></span>',
+            '</div>',
+            '</div>'
+        ].join(' '));
+
+        new WazeWrap.Interface.Tab('WazeDev', $section.html(), initializeSettings);
+    }
+
+    function initializeSettings()
+    {
+        loadSettings();
+        setChecked('wazedevEnabled', settings.Enabled);
+
+        $('#wazedevUsername').text(W.loginManager.user.userName);
+        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
+        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
+        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
+        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
+
+        if(settings.Enabled)
+            W.selectionManager.events.register("selectionchanged", null, drawSelection);
+
+        $('.wazedevSettingsCheckbox').change(function() {
+             var settingName = $(this)[0].id.substr(7);
+            settings[settingName] = this.checked;
+            saveSettings();
+            if(this.checked)
+                W.selectionManager.events.register("selectionchanged", null, drawSelection);
+            else
+            {
+                W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
+                wazedevSelectedLayer.removeAllFeatures();
+            }
+        });
+    }
+
+    function drawSelection()
+    {
+        if(W.selectionManager.hasSelectedItems())
+        {
+            let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
+
+            let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
+            var feature = new OL.Feature.Vector(geo, {}, style);
+            wazedevSelectedLayer.addFeatures([feature]);
+        }
+        else
+            wazedevSelectedLayer.removeAllFeatures();
+    }
+
+    function setChecked(checkboxId, checked) {
+        $('#' + checkboxId).prop('checked', checked);
+    }
+
+    function saveSettings() {
+        if (localStorage) {
+            var localsettings = {
+                Enabled: settings.Enabled
+            };
+
+            localStorage.setItem("wavedev_Settings", JSON.stringify(localsettings));
+        }
+    }
+
+    function loadSettings() {
+        var loadedSettings = $.parseJSON(localStorage.getItem("wavedev_Settings"));
+        var defaultSettings = {
+            Enabled: false,
+        };
+        settings = loadedSettings ? loadedSettings : defaultSettings;
+        for (var prop in defaultSettings) {
+            if (!settings.hasOwnProperty(prop))
+                settings[prop] = defaultSettings[prop];
+        }
+
+    }
+
+    bootstrap();
+})();
 ```
