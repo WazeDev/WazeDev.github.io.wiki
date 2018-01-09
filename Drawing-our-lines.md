@@ -37,3 +37,51 @@ Likewise, to unregister the event:
 ```javascript
  W.selectionManager.events.unregister("selectionchanged", null, callback);
 ```
+We will add a check in our `initializeSettings` function, after loading out settings from `localStorage`, to check if the script is Enabled.  If it is, we will set up our `selectionchanged` handler.
+
+```javascript
+        if(settings.Enabled)
+            W.selectionManager.events.register("selectionchanged", null, drawSelection);
+```
+Next we need to modify our Enabled checkbox's changed handler to add and remove this event handler.  When the script is disabled it will also need to clear the layer to make sure anything that has been drawn is removed.  We will add the following:
+```javascript
+if(this.checked)
+    W.selectionManager.events.register("selectionchanged", null, drawSelection);
+else
+{
+    W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
+    wazedevSelectedLayer.removeAllFeatures();
+}
+```
+
+Our `initializeSettings` method should now look like this:
+```javascript
+function initializeSettings()
+    {
+        loadSettings();
+        setChecked('wazedevEnabled', settings.Enabled);
+
+        $('#wazedevUsername').text(W.loginManager.user.userName);
+        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
+        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
+        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
+        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
+
+        if(settings.Enabled)
+            W.selectionManager.events.register("selectionchanged", null, drawSelection);
+
+        $('.wazedevSettingsCheckbox').change(function() {
+             var settingName = $(this)[0].id.substr(7);
+            settings[settingName] = this.checked;
+            saveSettings();
+            if(this.checked)
+                W.selectionManager.events.register("selectionchanged", null, drawSelection);
+            else
+            {
+                W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
+                wazedevSelectedLayer.removeAllFeatures();
+            }
+        });
+    }
+```
