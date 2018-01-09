@@ -40,8 +40,8 @@ Likewise, to unregister the event:
 We will add a check in our `initializeSettings` function, after loading out settings from `localStorage`, to check if the script is Enabled.  If it is, we will set up our `selectionchanged` handler.
 
 ```javascript
-        if(settings.Enabled)
-            W.selectionManager.events.register("selectionchanged", null, drawSelection);
+if(settings.Enabled)
+    W.selectionManager.events.register("selectionchanged", null, drawSelection);
 ```
 Next we need to modify our Enabled checkbox's changed handler to add and remove this event handler.  When the script is disabled it will also need to clear the layer to make sure anything that has been drawn is removed.  We will add the following:
 ```javascript
@@ -83,5 +83,25 @@ function initializeSettings()
                 wazedevSelectedLayer.removeAllFeatures();
             }
         });
+    }
+```
+
+Now that we have our event handlers set up, lets create our `drawSelection` method.  This method is simply going to take the last item selected and retrieve its geometry.  The geometry will be used to create a new `OL.Feature.Vector` which is used to add to a layer to create the drawing.  We will create a style which will set the color of the highlight to red, make the line round at the ends, set a width of 12 and we want to set the fill to false so selected Places still show correctly.  Once the `OL.Feature.Vector` is created, you just add it to the layer for it to be drawn on screen.
+
+We check if there are any selected items since this method will fire both when an item is selected and when one is deselected.  When all items are deselected we want to clear the layer.  You will notice that we are not clearing the layer and re-drawing all the selected items.  This will result in the red lines we draw to persist as segments are selected and then one by one deselected.
+
+```javascript
+function drawSelection()
+    {
+        if(W.selectionManager.hasSelectedItems())
+        {
+            let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
+
+            let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
+            var feature = new OL.Feature.Vector(geo, {}, style);
+            wazedevSelectedLayer.addFeatures([feature]);
+        }
+        else
+            wazedevSelectedLayer.removeAllFeatures();
     }
 ```
