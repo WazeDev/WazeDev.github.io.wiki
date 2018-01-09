@@ -106,7 +106,7 @@ function drawSelection()
     }
 ```
 
-At this point our script now can:
+At this point we now know how to:
 * Interact with a 3rd party utility script
 * Create a tab
 * Save & load from `localStorage`
