@@ -5,13 +5,9 @@ The best method for exploring what is available to interact with WME is to open 
 
 In the callbackFunc you will need to detect if you are currently in HN edit mode, which you can do by checking this variable: `W.editingMediator.attributes.editingHouseNumbers`
 
-## Undo
-`W.model.actionManager.events.register("afterundoaction",null, callbackFunc)`
-"afterundoaction" is triggered anytime the user uses the undo function either via the toolbar or the keyboard shortcut.
-At this time there is no way to detect when a redo is done.
-
 ## Road Types
-Below is the list of the road types in Waze. These can be compared against by checking the `roadType` variable on the attributes object.  Example:  Assuming a segment is selected - ```javascript
+Below is the list of the road types in Waze. These can be compared against by checking the `roadType` variable on the attributes object.  Example:  Assuming a segment is selected - 
+```javascript
 W.selectionManager.selectedItems[0].model.attributes.roadType
 ```
 ```
@@ -47,6 +43,11 @@ When a save is successful the `afterclearactions` event will fire. There is no e
 `W.selectionManager.events.register('selectionchanged', this, callbackFunc);`
 
 In your `callbackFunc` you should check if you have any selected items before proceeding (assuming you are going to do something with a Place/Segment once it is selected) since this event fires when something is selected **and** when de-selected.  You can check if you have anything selected with either `W.selectionManager.hasSelectedItems()` or `W.selectionManager.selectedItems.length > 0`.
+
+## Undo
+`W.model.actionManager.events.register("afterundoaction",null, callbackFunc)`
+"afterundoaction" is triggered anytime the user uses the undo function either via the toolbar or the keyboard shortcut.
+At this time there is no way to detect when a redo is done.
 
 ## User zoomed
 `W.map.events.register("zoomend", null, callbackFunc)`
