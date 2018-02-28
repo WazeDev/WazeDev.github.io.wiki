@@ -10,6 +10,34 @@ In the callbackFunc you will need to detect if you are currently in HN edit mode
 "afterundoaction" is triggered anytime the user uses the undo function either via the toolbar or the keyboard shortcut.
 At this time there is no way to detect when a redo is done.
 
+## Road Types
+Below is the list of the road types in Waze. These can be compared against by checking the `roadType` variable on the attributes object.  Example:  Assuming a segment is selected - ```javascript
+W.selectionManager.selectedItems[0].model.attributes.roadType
+```
+```
+1 street
+2 primary street
+3 freeway
+4 ramp
+5 walking trail
+6 major hwy
+7 minor hwy
+8 offroad
+9 
+10 ped boardwalk
+11
+12
+13
+14 ferry
+15
+16 stairway
+17 private road
+18 railroad
+19 runway
+20 parking lot road
+21 service road
+```
+
 ## Save Successful
 `W.model.actionManager.events.register("afterclearactions",null, callbackFunc)`
 
