@@ -75,9 +75,7 @@ This is where you write your script.  How you write your script is completely up
 Bootstrap example:
 
 ```javascript
-function bootstrap(tries) {
-    tries = tries || 1;
-
+function bootstrap(tries = 1) {
     if (W && W.map &&
 	    W.model && W.loginManager.user &&
 	    $ &&
@@ -97,9 +95,7 @@ At the end of the script you will call the bootstrap method and that will start 
 For our script we will use a simplier bootstrap:
 
 ```javascript
-function bootstrap(tries) {
-	tries = tries || 1;
-
+function bootstrap(tries = 1) {
 	if (W && W.map &&
 		W.model && W.loginManager.user &&
 		$ ) {
@@ -131,9 +127,7 @@ Our test script should look like this now:
 (function() {
     'use strict';
 
-    function bootstrap(tries) {
-        tries = tries || 1;
-
+    function bootstrap(tries = 1) {
         if (W && W.map &&
             W.model && W.loginManager.user &&
             $ ) {
