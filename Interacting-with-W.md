@@ -162,9 +162,7 @@ Our script should now look like this:
 
     var settings = {};
 
-    function bootstrap(tries) {
-        tries = tries || 1;
-
+    function bootstrap(tries = 1) {
         if (W && W.map &&
             W.model && W.loginManager.user &&
             $ ) {
