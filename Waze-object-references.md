@@ -32,6 +32,7 @@ W.selectionManager.selectedItems[0].model.attributes.roadType
 19 runway
 20 parking lot road
 21 service road
+22 alley
 ```
 
 ## Save Successful
