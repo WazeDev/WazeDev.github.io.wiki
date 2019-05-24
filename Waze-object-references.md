@@ -5,6 +5,11 @@ The best method for exploring what is available to interact with WME is to open 
 
 In the callbackFunc you will need to detect if you are currently in HN edit mode, which you can do by checking this variable: `W.editingMediator.attributes.editingHouseNumbers`
 
+## Panned
+`W.map.events.register("moveend", null, callbackFunc)`
+
+This event will fire when the map has moved (whether via script or user interaction).
+
 ## Road Types
 Below is the list of the road types in Waze. These can be compared against by checking the `roadType` variable on the attributes object.  Example:  Assuming a segment is selected - 
 ```javascript
@@ -50,7 +55,7 @@ In your `callbackFunc` you should check if you have any selected items before pr
 "afterundoaction" is triggered anytime the user uses the undo function either via the toolbar or the keyboard shortcut.
 At this time there is no way to detect when a redo is done.
 
-## User zoomed
+## Zoomed
 `W.map.events.register("zoomend", null, callbackFunc)`
 
-This event will fire when the user has zoomed in/out in WME, which may need to be caught alongside detecting if they panned the map since it is possible to zoom without moving the map.
+This event will fire when the map has zoomed in/out (whether via script or user interaction), which may need to be caught alongside detecting if they panned the map since it is possible to zoom without moving the map.
