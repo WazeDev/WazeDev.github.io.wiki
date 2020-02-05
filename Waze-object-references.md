@@ -24,7 +24,7 @@ W.selectionManager.getSelectedFeatures()[0].model.attributes.roadType
 6 major hwy
 7 minor hwy
 8 offroad
-9 
+9 walkway
 10 ped boardwalk
 11
 12
