@@ -84,7 +84,7 @@ function bootstrap(tries = 1) {
 	    $('.app.container-fluid.show-sidebar').length > 0) {
 	        preinit();
     } else if (tries < 1000)
-	    setTimeout(function () {bootstrap(tries++);}, 200);
+	    setTimeout(function () {bootstrap(++tries);}, 200);
 }
 ```
 
@@ -101,7 +101,7 @@ function bootstrap(tries = 1) {
 		$ ) {
 		init();
 	} else if (tries < 1000)
-		setTimeout(function () {bootstrap(tries++);}, 200);
+		setTimeout(function () {bootstrap(++tries);}, 200);
 }
 ```
 
@@ -133,7 +133,7 @@ Our test script should look like this now:
             $ ) {
             init();
         } else if (tries < 1000)
-            setTimeout(function () {bootstrap(tries++);}, 200);
+            setTimeout(function () {bootstrap(++tries);}, 200);
     }
 
     function init()
