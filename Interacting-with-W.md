@@ -36,7 +36,7 @@ So, in order to set these values we need to change our `intializeSettings` metho
 function initializeSettings()
     {
         $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevRank').text(W.loginManager.user.rank + 1);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
         $('#wazedevAM').text(W.loginManager.user.isAreaManager);
@@ -97,7 +97,7 @@ This change handler should be added to the end of the `initializeSettings` metho
 function initializeSettings()
     {
         $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevRank').text(W.loginManager.user.rank + 1);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
         $('#wazedevAM').text(W.loginManager.user.isAreaManager);
@@ -168,7 +168,7 @@ Our script should now look like this:
             $ ) {
             init();
         } else if (tries < 1000)
-            setTimeout(function () {bootstrap(tries++);}, 200);
+            setTimeout(function () {bootstrap(++tries);}, 200);
     }
 
     function init()
@@ -200,7 +200,7 @@ Our script should now look like this:
         setChecked('wazedevEnabled', settings.Enabled);
 
         $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevRank').text(W.loginManager.user.rank + 1);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
         $('#wazedevAM').text(W.loginManager.user.isAreaManager);
