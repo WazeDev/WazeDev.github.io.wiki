@@ -62,7 +62,7 @@ function initializeSettings()
         setChecked('wazedevEnabled', settings.Enabled);
 
         $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevRank').text(W.loginManager.user.rank + 1);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
         $('#wazedevAM').text(W.loginManager.user.isAreaManager);
@@ -98,7 +98,7 @@ function drawSelection()
             let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
 
             let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
-            var feature = new OL.Feature.Vector(geo, {}, style);
+            var feature = new OpenLayers.Feature.Vector(geo, {}, style);
             wazedevSelectedLayer.addFeatures([feature]);
         }
         else
@@ -143,12 +143,12 @@ Our script should now look like the following
             $ ) {
             init();
         } else if (tries < 1000)
-            setTimeout(function () {bootstrap(tries++);}, 200);
+            setTimeout(function () {bootstrap(++tries);}, 200);
     }
 
     function init()
     {
-        wazedevSelectedLayer = new OL.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
+        wazedevSelectedLayer = new OpenLayers.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
         W.map.addLayer(wazedevSelectedLayer);
         wazedevSelectedLayer.setVisibility(true);
 
@@ -179,7 +179,7 @@ Our script should now look like the following
         setChecked('wazedevEnabled', settings.Enabled);
 
         $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.normalizedLevel);
+        $('#wazedevRank').text(W.loginManager.user.rank + 1);
         $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
         $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
         $('#wazedevAM').text(W.loginManager.user.isAreaManager);
@@ -209,7 +209,7 @@ Our script should now look like the following
             let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
 
             let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
-            var feature = new OL.Feature.Vector(geo, {}, style);
+            var feature = new OpenLayers.Feature.Vector(geo, {}, style);
             wazedevSelectedLayer.addFeatures([feature]);
         }
         else
