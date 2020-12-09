@@ -153,7 +153,7 @@ Our script should now look like this:
 // @include      https://www.waze.com/editor*
 // @include      https://www.waze.com/*/editor*
 // @exclude      https://www.waze.com/user/editor*
-// @require      https://greasyfork.org/scripts/24851-wazewrap/code/WazeWrap.js?version=229392
+// @require      https://greasyfork.org/scripts/24851-wazewrap/code/WazeWrap.js
 // @grant        none
 // ==/UserScript==
 
