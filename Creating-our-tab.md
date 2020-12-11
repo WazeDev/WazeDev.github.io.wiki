@@ -48,6 +48,19 @@ There are multiple ways to define the HTML for the page - you are not locked int
 
 Here we create our tab page with a div and the header "Our First Script!".  Next we define a new `WazeWrap.Interface.Tab` and pass it the necessary values. First, the name to display for our tab.  Second, the HTML for our tab.  The third parameter (`initializeSettings` in our example) is a callback method that will be called when the tab has been created and added to the side panel.  This callback should be used to set the script's tab settings and add event handlers to the settings controls so you can toggle settings in real-time as the user enables/disables them.
 
+With this change to use the WazeWrap library, we need to modify our bootstrap to check that WazeWrap is loaded.  If we do not do this, our script could load and attempt to create the tab before WazeWrap has loaded and then it will throw an exception.  In order to check if WazeWrap is loaded we check its `Ready` property: `WazeWrap.Ready`.  Our bootstrap should now look like this:
+
+```
+function bootstrap(tries = 1) {
+        if (W && W.map &&
+            W.model && W.loginManager.user &&
+            $ && WazeWrap.Ready) {
+            init();
+        } else if (tries < 1000)
+            setTimeout(function () {bootstrap(++tries);}, 200);
+    }
+```
+
 Your tab should look like the following:
 
 ![](https://imgur.com/e1guPAb.png)
