@@ -50,7 +50,7 @@ Here we create our tab page with a div and the header "Our First Script!".  Next
 
 With this change to use the WazeWrap library, we need to modify our bootstrap to check that WazeWrap is loaded.  If we do not do this, our script could load and attempt to create the tab before WazeWrap has loaded and then it will throw an exception.  In order to check if WazeWrap is loaded we check its `Ready` property: `WazeWrap.Ready`.  Our bootstrap should now look like this:
 
-```
+```javascript
 function bootstrap(tries = 1) {
         if (W && W.map &&
             W.model && W.loginManager.user &&
