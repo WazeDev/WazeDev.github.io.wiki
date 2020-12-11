@@ -140,7 +140,7 @@ Our script should now look like the following
     function bootstrap(tries = 1) {
         if (W && W.map &&
             W.model && W.loginManager.user &&
-            $ ) {
+            $ && WazeWrap.Ready) {
             init();
         } else if (tries < 1000)
             setTimeout(function () {bootstrap(++tries);}, 200);
