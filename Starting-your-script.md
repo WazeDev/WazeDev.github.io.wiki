@@ -70,7 +70,7 @@ Below the header you will have the body of your script.  On a new script created
 })();
 ```
 
-This is where you write your script.  How you write your script is completely up to you and what you wish to accomplish but one thing will always be necessary: a bootstrap.  A bootstrap is necessary to make sure the required page/WME elements have loaded before you script starts executing.  If the script starts executing before all necessary elements are loaded it is liable to error and stop working.
+This is where you write your script.  How you write your script is completely up to you and what you wish to accomplish but one thing will always be necessary: a bootstrap.  A bootstrap is necessary to make sure the required page/WME elements have loaded before your script starts executing.  If the script starts executing before all necessary elements are loaded it is liable to error and stop working.
 
 Bootstrap example:
 
