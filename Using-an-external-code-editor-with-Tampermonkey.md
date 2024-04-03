@@ -14,7 +14,7 @@ The next steps must be repeated for each script you plan to develop in the exter
 3. Copy the entire header from your script and paste it in the new script.
 4. Add a line to the header:
 `// @require  file://<path>`  
-Where _path_ is the entire file path, e.g. `// @require  file://C:\users\myname\scripts\My Awesome Script\wme-my-awesome-script.js`  
+Where _path_ is the entire file path, e.g. `// @require  file://C:\users\myname\scripts\My Script\wme-my-script.js`  
 Note: if you use VS Code, you can find the file in the left panel browser, right click, and select **Copy Path**.
 5. Edit the script name in the header so that it's obvious this is a development version of your script, and not one that was installed from Greasy Fork, GitHub, etc. For instance, you could add "(DEV)" at the end of the name. You may also wish to change the version # to "dev" or something similar, to indicate the version # in this header does not correspond to the script's real version # (you will see what that means later).
 6. Save the new script.
