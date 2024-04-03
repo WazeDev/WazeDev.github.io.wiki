@@ -7,3 +7,7 @@
 ***
 
 * [Waze Object Reference Sheet](https://github.com/WazeDev/WazeDev.github.io/wiki/Waze-object-references)
+
+***
+
+* [Using an external code editor with Tampermonkey](https://github.com/WazeDev/WazeDev.github.io/wiki/Using-an-external-code-editor-with-Tampermonkey)
