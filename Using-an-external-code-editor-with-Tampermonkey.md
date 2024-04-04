@@ -1,6 +1,6 @@
 When you use Tampermonkey's built-in code editor, you're able to make a code change, save it, refresh WME, and immediately see the effects of the code change. If you use an external editor (e.g. Notepad++ or VS Code), it may seem that you need to add an extra step: copy/paste the code into the Tampermonkey editor. However, there is a way to set things up so you don't have to do this.
 
-The first step is to allow Tampermonkey to access local files on your PC. These steps only need to be performed once. Note: this assumes you're using a Chromium-based browser (e.g. Chrome, Brave, Edge, etc). Procedures may be slightly different in other browsers.
+The first requirement is to allow Tampermonkey to access local files on your PC. These steps only need to be performed once. Note: this assumes you're using a Chromium-based browser (e.g. Chrome, Brave, Edge, etc). Procedures may be slightly different in other browsers.
 1. Open your browser's extensions manager (e.g. type **chrome://extensions** into the address bar).
 2. Find the Tampermonkey extension and click the Details button.  
 ![image](https://github.com/WazeDev/WazeDev.github.io/assets/19505091/31f7af78-044c-4704-a6ac-ca7d96ce7548)
