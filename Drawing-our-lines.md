@@ -1,248 +1,604 @@
-At this point we have a script that reads & loads some user information into a tab, and saves & loads the checked state of our Enabled checkbox.  Now we need to do something when the script is enabled, either when loading WME or when the user toggles the Enabled setting.
+# Interacting with the Map using the SDK
 
-When enabled:
-* Attach `selectionchange` handler
-* When we have items selected
-  * When a segment is selected, retrieve the geometry
-  * Draw the line according to the segment geometry retrieved
-* When no items are selected
-  * Clear the layer we were drawing on
+Now that we have a solid settings foundation, let's make our script interact with the WME map itself! This is where scripts become truly useful - by providing visual feedback and enhancing the editing experience.
 
-When disabled:
-* Detach the event handler
-* Clear the layer we were drawing on
+In this section, we'll create a segment highlighter that:
+- **Responds to user selections** by listening to WME events
+- **Provides visual feedback** with custom map layers and styling  
+- **Manages resources efficiently** by cleaning up when not needed
+- **Integrates with our settings** to give users control
 
-In order to get started we will need to declare our layer variable at the top of the script.
+This introduces core concepts you'll use in almost every WME script: event handling, map layers, geometry manipulation, and real-time visual feedback.
+
+At this point we have a script that reads & loads some user information into a tab, and saves & loads the checked state of our Enabled checkbox.  Now we’ll learn how to make your script react when you select segments on the map: it will highlight the selected segments in red, and remove the highlights when nothing is selected or the script is turned off.
+
+## Logic Overview
+-  When enabled:
+   - We listen for map selection changes using the SDK.
+   - When you select a segment, the script gets its geometry (shape/line) and draws a highlight on it.
+   - If nothing is selected, remove highlights.
+- When disabled:
+  - The script stops listening for selection changes.
+  - Removes any highlights.
+
+### Step 1: Declare Layer Name
+
+Before you start, you’ll want to pick a name for your highlight layer and something to track if your event listener is active.
+
+This makes your code easier to update later and helps keep track of things.
+
 ```javascript
-var wazedevSelectedLayer;
+(function () {
+  'use strict';
+
+  const SCRIPT_NAME = GM_info.script.name; // Get the Script name from the @name tag of the UserScript Meta Keys
+  const STORAGE_KEY = 'wazedev_Settings'; // Local Storage key
+
+  let wmeSDK; // Declare wmeSDK globally
+  let settings = {}; // Global settings object
+  
+  const SELECTED_LAYER_NAME = "wazedev_SelectedLayer"; // Declare map layer name globally
+  let selectionSubscription = null; // Declare variable to store the event listener state
+
+  // <rest of the code>
+})();
+```
+What/Why:
+- The layer name is how you’ll refer to your custom highlight layer throughout your script.
+- The selectionSubscription variable will store the event listener, so you can remove it cleanly later.
+
+
+### Step 2: Create Highlight Layer (with Basic Styling)
+
+Now, create a layer that will display your highlights. You only need to do this once when your script starts, we can put this inside the `main()` method after `setupEventHandlers()`;
+
+```javascript
+async function main() {
+ ...
+ // Setup event handlers for checkboxes
+ setupEventHandlers();
+
+// Add the Layer to the Map!
+ wmeSDK.Map.addLayer({
+    layerName: SELECTED_LAYER_NAME,
+    styleRules: [{
+        style: {
+            strokeColor: "red",      // Highlight color (red)
+            strokeWidth: 12,         // Thickness (12px)
+            strokeLinecap: "round",  // Rounded ends
+            fillOpacity: 0           // No fill needed for lines
+        }
+    }]
+ });
+
+ console.log(`${SCRIPT_NAME}: Settings initialized!`);
+}
+```
+💡 **Tip**:  Full list of FeatureStyles can be found at [SDK: Interface FeatureStyle](https://www.waze.com/editor/sdk/interfaces/index.SDK.FeatureStyle.html)
+
+What/Why:
+- This sets up a new drawing layer.
+- The style makes highlights easy to see: a thick (12px), red line with rounded ends.
+- fillOpacity: 0 means no fill color (just the line itself).
+- Creating the layer only once avoids errors from trying to re-add it.
+
+### Step 3: Attach Selection Change Handler
+
+Now, set up your script to listen when a user selects (or unselects) something.
+
+This should be done when your script is enabled (e.g. a checkbox is on).
+
+```javascript
+function enableSelectionHighlighting() {
+    if (selectionSubscription) {
+      selectionSubscription(); // Safely cleanup previous before subscribing!
+      selectionSubscription = null;
+    }
+    selectionSubscription = wmeSDK.Events.on({
+      eventName: 'wme-selection-changed',
+      eventHandler: drawSelectionHighlight,
+    });
+  }
 ```
 
-Next, at the beginning of our `init` method we will instantiate our layer.  This is done with a new OpenLayers.Layer.Vector object.  To this constructor we will pass the layer name and set the properties.  The properties that we are most concerned about are giving it a unique name (I typically just added two underscores to the same name I passed as the first parameter) and a styleMap if necessary.  For this script we are not going to use a styleMap for the layer, instead we will define a style and pass it to the Openlayers.Feature.Vector that will be drawn. Below will be our layer definition.
-
-Note: You will see many scripts also define a property for `displayInLayerSwitcher` which used to be how you would add a layer to the layer menu.  The way the layer menu is built has changed and this property no longer has any affect, so it can be omitted.
+When your script is turned off, undo any listening and clear highlights:
 
 ```javascript
-wazedevSelectedLayer = new OL.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
-        W.map.addLayer(wazedevSelectedLayer);
-        wazedevSelectedLayer.setVisibility(true);
+function disableSelectionHighlighting() {
+    if (selectionSubscription) {
+      selectionSubscription(); // This unregisters the event handler!
+      selectionSubscription = null;
+    }
+    wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+  }
 ```
 
-So now we have a layer that we can draw on when the user selects a segment or a Place.  Now we need to set up our event handler for when something is selected/de-selected.  To do this we use the following:
+What/Why:
+- The event handler will be triggered every time your selection changes.
+- When you’re done (checkbox off), we unsubscribe (turn off) the event handler so the script stops reacting.
+
+### Step 4: Drawing Highlights
+
+This function actually does the work of displaying highlights.
+
+When the selection changes, it erases the old highlight and draws a new one, if needed, but only if the Enable checkbox is "on".
 
 ```javascript
- W.selectionManager.events.register("selectionchanged", null, callback);
+function drawSelectionHighlight() {
+    // Check if the script's "Enable" setting is ON
+    if (!settings.Enabled) {
+        wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+        return;
+    }
+
+    // Get the current selection object from the SDK
+    const selection = wmeSDK.Editing.getSelection();
+
+    // Always remove all previous features from our layer
+    wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+
+    // Check if there are any segments actively selected in the selection object
+    if (!selection || !selection.ids || selection.objectType !== 'segment') return;
+
+    // Add the selected segments as features to the layer
+    selection.ids.forEach((segmentId) => {
+        const segment = wmeSDK.DataModel.Segments.getById({ segmentId });
+        if (segment && segment.geometry) {
+            wmeSDK.Map.addFeatureToLayer({
+                layerName: SELECTED_LAYER_NAME,
+                feature: {
+                    id: `highlighted-${segmentId}`,
+                    type: 'Feature',
+                    geometry: segment.geometry,
+                    properties: {},
+                },
+            });
+        }
+    });
+}
+
+```
+What/Why:
+- Erases highlights so you only see the latest selection.
+- Checks that you actually have a segment selected (skips places/nodes for now).
+- For every selected segment, gets its shape and adds it as a feature to your highlight layer.
+- The result: whenever you select a segment, it’s outlined in red.
+
+### Step 5: Tie to Settings (Checkbox Logic)
+
+Connect highlighting to your script’s on/off setting.
+
+Whenever your enable checkbox or option is changed, activate or deactivate highlighting.
+
+```javascript
+function onEnabledCheckboxChanged(value) {
+    if (settings.Enabled) {
+      enableSelectionHighlighting();
+      drawSelectionHighlight();
+    } else {
+      disableSelectionHighlighting();
+    }
+  }
 ```
 
-Likewise, to unregister the event:
-```javascript
- W.selectionManager.events.unregister("selectionchanged", null, callback);
-```
-We will add a check in our `initializeSettings` function, after loading out settings from `localStorage`, to check if the script is Enabled.  If it is, we will set up our `selectionchanged` handler.
+So now let's hook it up in the `setupEventHandlers()` method:
 
 ```javascript
-if(settings.Enabled)
-    W.selectionManager.events.register("selectionchanged", null, drawSelection);
-```
-Next we need to modify our Enabled checkbox's changed handler to add and remove this event handler.  When the script is disabled it will also need to clear the layer to make sure anything that has been drawn is removed.  We will add the following:
-```javascript
-if(this.checked)
-    W.selectionManager.events.register("selectionchanged", null, drawSelection);
-else
-{
-    W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
-    wazedevSelectedLayer.removeAllFeatures();
+function setupEventHandlers() {
+    // Find all checkboxes with the settings class in the DOM
+    const checkboxes = document.querySelectorAll('.wazedevSettingsCheckbox');
+    
+    // For each settings checkbox, add a change event listener
+    checkboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', function () {
+            // Extract the setting name from the checkbox ID by removing the 'wazedev' prefix
+            // Example: 'wazedevEnabled' -> 'Enabled'
+            const settingName = this.id.substring(7);
+            
+            // Update the corresponding value in the settings object
+            settings[settingName] = this.checked;
+            
+            // Save the updated settings (persist changes, e.g., to storage)
+            saveSettings();
+            
+            // If the 'Enabled' setting changed, trigger additional actions to update highlighting
+            if (settingName === 'Enabled') {
+                onEnabledCheckboxChanged(this.checked);
+            }
+        });
+    });
 }
 ```
 
-Our `initializeSettings` method should now look like this:
-```javascript
-function initializeSettings()
-    {
-        loadSettings();
-        setChecked('wazedevEnabled', settings.Enabled);
+What/Why:
+- This lets users control whether the highlight feature is on.
+- If enabled, highlighting is immediately shown for any currently selected segments.
+- If disabled, the script stops reacting and removes any highlights.
 
-        $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.rank + 1);
-        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
-        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
-        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
-        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
 
-        if(settings.Enabled)
-            W.selectionManager.events.register("selectionchanged", null, drawSelection);
+### Step 6: Clean-up
 
-        $('.wazedevSettingsCheckbox').change(function() {
-             var settingName = $(this)[0].id.substr(7);
-            settings[settingName] = this.checked;
-            saveSettings();
-            if(this.checked)
-                W.selectionManager.events.register("selectionchanged", null, drawSelection);
-            else
-            {
-                W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
-                wazedevSelectedLayer.removeAllFeatures();
-            }
-        });
-    }
-```
+Whenever your script disables (checkbox off), `disableSelectionHighlighting()` makes sure:
+- The script isn’t listening for selection changes anymore.
+- All highlight lines are immediately removed from the map.
 
-Now that we have our event handlers set up, lets create our `drawSelection` method.  This method is simply going to take the last item selected and retrieve its geometry.  The geometry will be used to create a new `OL.Feature.Vector` which is used to add to a layer to create the drawing.  We will create a style which will set the color of the highlight to red, make the line round at the ends, set a width of 12 and we want to set the fill to false so selected Places still show correctly.  Once the `OL.Feature.Vector` is created, you just add it to the layer for it to be drawn on screen.
+What/Why:
+- Prevents your script from using resources it doesn’t need.
+- Keeps the map clean with no leftover highlights.
 
-We check if there are any selected items since this method will fire both when an item is selected and when one is deselected.  When all items are deselected we want to clear the layer.  You will notice that we are not clearing the layer and re-drawing all the selected items.  This will result in the red lines we draw to persist as segments are selected and then one by one deselected. Two things can be done with this: 1) you could change it so when all items are deselected, the highlight still exists (possibly useful for highlighting routes) or 2) it could be changed so every selection/deselection clears the layer and then loops all selected items and draws them, which would clear the drawing of segments as they are deselected.
+## Key Concepts Introduced
 
-```javascript
-function drawSelection()
-    {
-        if(W.selectionManager.hasSelectedItems())
-        {
-            let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
+**Event-Driven Map Interaction:**
+- WME fires events when selections change (`wme-selection-changed`)
+- Event subscriptions return cleanup functions for proper resource management
+- Always check if script is enabled before processing events
 
-            let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
-            var feature = new OpenLayers.Feature.Vector(geo, {}, style);
-            wazedevSelectedLayer.addFeatures([feature]);
-        }
-        else
-            wazedevSelectedLayer.removeAllFeatures();
-    }
-```
+**Map Layers and Styling:**
+- Custom layers separate your features from WME's built-in elements
+- Style rules define appearance (color, width, opacity, etc.)
+- Features are GeoJSON-compliant objects with geometry and properties
 
-At this point we now know how to:
-* Interact with a 3rd party utility script
-* Create a tab
-* Save & load from `localStorage`
-* React to a setting being toggle to enable/disable script features
-* Create, draw and clear a layer
-* Interact with several WME objects
+**Geometry and Features:**
+- Segments have geometry objects that define their shape on the map
+- Features combine geometry with styling to create visual elements
+- Layer management prevents memory leaks and visual clutter
 
-Our script should now look like the following
+**Resource Management:**
+- Event listeners consume memory and CPU - clean them up when not needed
+- Remove all features from layers when disabling functionality
+- Subscription pattern allows easy enable/disable of event handling
+
+---
+## Testing Your Map Integration
+
+After implementing these changes, test the functionality:
+
+1. **Enable the script** and select a segment - you should see a red highlight
+2. **Select multiple segments** - all should be highlighted simultaneously
+3. **Disable the script** - highlights should disappear immediately
+4. **Select other objects** (places, nodes) - no highlights should appear
+
+**Expected Behavior:**
+- Highlights appear instantly when selecting segments
+- Only segments are highlighted (places/nodes are ignored)
+- Highlights are removed when selection changes or script is disabled
+- Console shows no errors during selection changes
+
+**Troubleshooting:**
+- **No highlights appear**: Check console for errors, verify layer was created successfully
+- **Highlights don't disappear**: Ensure `disableSelectionHighlighting()` is called when disabling
+- **Multiple highlights persist**: Verify `removeAllFeaturesFromLayer()` is called before adding new ones
+- **Script affects performance**: Check that event listeners are properly cleaned up when disabled
+
+# Our script should now look like the following
 ```javascript
 // ==UserScript==
-// @name         WazeDev First Script
-// @namespace    http://tampermonkey.net/
-// @version      0.1
-// @description  Learning to script!
-// @author       You
-// @include      https://beta.waze.com/*
-// @include      https://www.waze.com/forum/*
-// @include      https://www.waze.com/editor*
-// @include      https://www.waze.com/*/editor*
-// @exclude      https://www.waze.com/user/editor*
-// @require      https://greasyfork.org/scripts/24851-wazewrap/code/WazeWrap.js
-// @grant        none
+// @name         WazeDev First Script              // Display name in Tampermonkey dashboard
+// @namespace    http://tampermonkey.net/          // Unique identifier (use your GreasyFork profile for updates)
+// @version      0.1                               // Version number for update tracking
+// @description  Learning to script!               // Brief description of functionality
+// @author       You                               // Your name or username
+// @include      https://beta.waze.com/*           // Run on beta WME (testing environment)
+// @include      https://www.waze.com/editor*      // Run on production WME
+// @include      https://www.waze.com/*/editor*    // Run on localized WME URLs
+// @exclude      https://www.waze.com/user/editor* // Don't run on user profile pages
+// @exclude      https://www.waze.com/editor/sdk/* // Don't run on SDK documentation
+// @grant        none                              // No special permissions needed
 // ==/UserScript==
 
-(function() {
-    'use strict';
+(function () {
+  'use strict';
 
-    var settings = {};
-    var wazedevSelectedLayer;
+  const SCRIPT_NAME = GM_info.script.name; // Get the Script name from the @name tag of the UserScript Meta Keys
+  const STORAGE_KEY = 'wazedev_Settings'; // Local Storage key
 
-    function bootstrap(tries = 1) {
-        if (W && W.map &&
-            W.model && W.loginManager.user &&
-            $ && WazeWrap.Ready) {
-            init();
-        } else if (tries < 1000)
-            setTimeout(function () {bootstrap(++tries);}, 200);
-    }
+  let wmeSDK; // Declare wmeSDK globally
+  let settings = {}; // Global settings object
 
-    function init()
-    {
-        wazedevSelectedLayer = new OpenLayers.Layer.Vector("wazedevSelectedLayer",{uniqueName: "__wazedevSelectedLayer"});
-        W.map.addLayer(wazedevSelectedLayer);
-        wazedevSelectedLayer.setVisibility(true);
+  const SELECTED_LAYER_NAME = 'wazedev_SelectedLayer'; // Declare map layer name globally
+  let selectionSubscription = null; // Declare variable to store the event listener state
 
-        var $section = $("<div>");
-        $section.html([
-            '<div>',
-            '<h2>Our First Script!</h2>',
-            '<input type="checkbox" id="wazedevEnabled" class="wazedevSettingsCheckbox"><label for="wazedevEnabled">Enabled</label>',
-            '<hr>',
-            '<div>',
-            '<h3>User Info</h3>',
-            'Username: <span id="wazedevUsername"></span></br>',
-            'Rank: <span id="wazedevRank"></span></br>',
-            'Total edits: <span id="wazedevTotalEdits"></span></br>',
-            'Total points: <span id="wazedevTotalPoints"></span></br>',
-            'Area manager: <span id="wazedevAM"></span></br>',
-            'Editable areas: <span id="wazedevEditableAreas"></span>',
-            '</div>',
-            '</div>'
-        ].join(' '));
+  if (window.SDK_INITIALIZED) {
+    console.log(`${SCRIPT_NAME}: SDK initialized...`);
 
-        new WazeWrap.Interface.Tab('WazeDev', $section.html(), initializeSettings);
-    }
+    window.SDK_INITIALIZED.then(bootstrap).catch((err) => {
+      console.error(`${SCRIPT_NAME}: SDK initialization failed`, err);
+    });
+  } else {
+    console.warn(`${SCRIPT_NAME}: SDK_INITIALIZED is undefined`);
+  }
 
-    function initializeSettings()
-    {
-        loadSettings();
-        setChecked('wazedevEnabled', settings.Enabled);
+  function bootstrap() {
+    try {
+      wmeSDK = getWmeSdk({
+        scriptId: SCRIPT_NAME.replaceAll(' ', ''),
+        scriptName: SCRIPT_NAME,
+      });
 
-        $('#wazedevUsername').text(W.loginManager.user.userName);
-        $('#wazedevRank').text(W.loginManager.user.rank + 1);
-        $('#wazedevTotalEdits').text(W.loginManager.user.totalEdits);
-        $('#wazedevTotalPoints').text(W.loginManager.user.totalPoints);
-        $('#wazedevAM').text(W.loginManager.user.isAreaManager);
-        $('#wazedevEditableAreas').text(W.loginManager.user.areas.length);
-
-        if(settings.Enabled)
-            W.selectionManager.events.register("selectionchanged", null, drawSelection);
-
-        $('.wazedevSettingsCheckbox').change(function() {
-             var settingName = $(this)[0].id.substr(7);
-            settings[settingName] = this.checked;
-            saveSettings();
-            if(this.checked)
-                W.selectionManager.events.register("selectionchanged", null, drawSelection);
-            else
-            {
-                W.selectionManager.events.unregister("selectionchanged", null, drawSelection);
-                wazedevSelectedLayer.removeAllFeatures();
-            }
+      Promise.all([wmeReady()])
+        .then(() => {
+          console.log(`${SCRIPT_NAME}: All dependencies are ready.`);
+          init();
+        })
+        .catch((error) => {
+          console.error(`${SCRIPT_NAME}: Error during bootstrap`, error);
         });
+    } catch (error) {
+      console.error(`${SCRIPT_NAME}: Failed to initialize SDK`, error);
+    }
+  }
+
+  function wmeReady() {
+    return new Promise((resolve) => {
+      if (wmeSDK.State.isReady()) {
+        console.log(`${SCRIPT_NAME}: WME is ready.`);
+        resolve();
+      } else {
+        console.log(`${SCRIPT_NAME}: Waiting for WME to be ready...`);
+        wmeSDK.Events.once({ eventName: 'wme-ready' })
+          .then(() => {
+            console.log(`${SCRIPT_NAME}: WME is ready now.`);
+            resolve();
+          })
+          .catch((error) => {
+            console.error(`${SCRIPT_NAME}: Error while waiting for WME to be ready:`, error);
+          });
+      }
+    });
+  }
+
+  function init() {
+    console.log(`${SCRIPT_NAME}: Script initialized successfully!`);
+
+    // Build HTML content for our tab
+    const section = document.createElement('div');
+    section.innerHTML = `
+    <div>
+        <h2>Our First Script!</h2>
+        <section>
+            <input type="checkbox" id="wazedevEnabled" class="wazedevSettingsCheckbox">
+            <label for="wazedevEnabled">Enable WazeDev Script</label>
+        </section>
+        <hr>
+        <section>
+            <h3>User Info</h3>
+            Username: <a href="#" id="wazedevUsernameLink" target="_blank"><span id="wazedevUsername"></span></a><br>
+            Rank: <span id="wazedevRank"></span><br>
+            Area manager: <span id="wazedevAM"></span><br>
+            Country manager: <span id="wazedevCM"></span>
+        </section>
+        <hr>
+        <section>
+            <h3>Detailed Profile</h3>
+            <div id="wazedevProfileLoading">Loading profile data...</div>
+            <div id="wazedevProfileData" style="display: none;">
+                Total Edits: <span id="wazedevTotalEdits"></span><br>
+                Today's Edits: <span id="wazedevTodayEdits"></span>
+            </div>
+        </section>
+        <hr>
+        <section id="wazedevEditsByType" style="display: none;">
+            <h3>Edits by Type</h3>
+            Segments: <span id="wazedevSegments"></span><br>
+            Venues: <span id="wazedevVenues"></span><br>
+            Map Problems: <span id="wazedevMapProblems"></span><br>
+            Update Requests: <span id="wazedevUpdateRequests"></span><br>
+            Place Update Requests: <span id="wazedevPlaceUpdateRequests"></span><br>
+            Segment House Numbers: <span id="wazedevSegmentHouseNumbers"></span>
+        </section>
+    </div>
+`;
+
+    // Register the script tab using the SDK
+    wmeSDK.Sidebar.registerScriptTab()
+      .then(({ tabLabel, tabPane }) => {
+        tabLabel.textContent = 'WazeDev';
+        tabLabel.title = SCRIPT_NAME;
+        tabPane.appendChild(section);
+
+        // Initialize the main() function after tab is created
+        main();
+      })
+      .catch((error) => {
+        console.error(`${SCRIPT_NAME}: Error creating script tab`, error);
+      });
+  }
+
+  // Save settings to localStorage
+  function saveSettings() {
+    try {
+      const localSettings = { Enabled: settings.Enabled };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(localSettings));
+      console.log(`${SCRIPT_NAME}: Settings saved`, localSettings);
+    } catch (error) {
+      console.error(`${SCRIPT_NAME}: Error saving settings:`, error);
+    }
+  }
+
+  // Load settings from localStorage
+  function loadSettings() {
+    try {
+      const loadedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const defaultSettings = { Enabled: false };
+      settings = loadedSettings ? loadedSettings : defaultSettings;
+
+      // Add missing default settings
+      for (const prop in defaultSettings) {
+        if (!settings.hasOwnProperty(prop)) {
+          settings[prop] = defaultSettings[prop];
+        }
+      }
+      console.log(`${SCRIPT_NAME}: Settings loaded`, settings);
+    } catch (error) {
+      console.error(`${SCRIPT_NAME}: Error loading settings:`, error);
+      settings = { Enabled: false };
+    }
+  }
+
+  // Helper to set checkbox state
+  function setChecked(checkboxId, checked) {
+    const checkbox = document.getElementById(checkboxId);
+    if (checkbox) checkbox.checked = checked;
+  }
+
+  // Setup event handlers for our controls
+  function setupEventHandlers() {
+    // Find all checkboxes with the settings class in the DOM
+    const checkboxes = document.querySelectorAll('.wazedevSettingsCheckbox');
+
+    // For each settings checkbox, add a change event listener
+    checkboxes.forEach((checkbox) => {
+      checkbox.addEventListener('change', function () {
+        // Extract the setting name from the checkbox ID by removing the 'wazedev' prefix
+        // Example: 'wazedevEnabled' -> 'Enabled'
+        const settingName = this.id.substring(7);
+
+        // Update the corresponding value in the settings object
+        settings[settingName] = this.checked;
+
+        // Save the updated settings (persist changes, e.g., to storage)
+        saveSettings();
+
+        // If the 'Enabled' setting changed, trigger additional actions to update highlighting
+        if (settingName === 'Enabled') {
+          onEnabledCheckboxChanged(this.checked);
+        }
+      });
+    });
+  }
+
+  function enableSelectionHighlighting() {
+    if (selectionSubscription) {
+      selectionSubscription(); // Safely cleanup previous before subscribing!
+      selectionSubscription = null;
+    }
+    selectionSubscription = wmeSDK.Events.on({
+      eventName: 'wme-selection-changed',
+      eventHandler: drawSelectionHighlight,
+    });
+  }
+
+  function disableSelectionHighlighting() {
+    if (selectionSubscription) {
+      selectionSubscription(); // This unregisters the event handler!
+      selectionSubscription = null;
+    }
+    wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+  }
+
+  function drawSelectionHighlight() {
+    // Check if the script's "Enable" setting is ON
+    if (!settings.Enabled) {
+      wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+      return;
     }
 
-    function drawSelection()
-    {
-        if(W.selectionManager.hasSelectedItems())
+    // Get the current selection object from the SDK
+    const selection = wmeSDK.Editing.getSelection();
+
+    // Always remove all previous features from our layer
+    wmeSDK.Map.removeAllFeaturesFromLayer({ layerName: SELECTED_LAYER_NAME });
+
+    // Check if there are any segments actively selected in the selection object
+    if (!selection || !selection.ids || selection.objectType !== 'segment') return;
+
+    // Add the selected segments as features to the layer
+    selection.ids.forEach((segmentId) => {
+      const segment = wmeSDK.DataModel.Segments.getById({ segmentId });
+      if (segment && segment.geometry) {
+        wmeSDK.Map.addFeatureToLayer({
+          layerName: SELECTED_LAYER_NAME,
+          feature: {
+            id: `highlighted-${segmentId}`,
+            type: 'Feature',
+            geometry: segment.geometry,
+            properties: {},
+          },
+        });
+      }
+    });
+  }
+
+  function onEnabledCheckboxChanged(value) {
+    if (settings.Enabled) {
+      enableSelectionHighlighting();
+      drawSelectionHighlight();
+    } else {
+      disableSelectionHighlighting();
+    }
+  }
+
+  async function main() {
+    // Load saved settings first
+    loadSettings();
+
+    // Set the default state of the "Enable" checkbox at script startup
+    setChecked('wazedevEnabled', settings.Enabled);
+
+    // Continue with user info/profile update
+    const userSession = wmeSDK.State.getUserInfo();
+
+    // Set basic user info
+    document.getElementById('wazedevUsername').textContent = userSession.userName;
+    document.getElementById('wazedevRank').textContent = userSession.rank;
+    document.getElementById('wazedevAM').textContent = userSession.isAreaManager ? 'Yes' : 'No';
+    document.getElementById('wazedevCM').textContent = userSession.isCountryManager ? 'Yes' : 'No';
+
+    // Set profile link
+    const profileLink = wmeSDK.DataModel.Users.getUserProfileLink({ userName: userSession.userName });
+    document.getElementById('wazedevUsernameLink').href = profileLink;
+
+    // Fetch detailed user profile
+    try {
+      const userProfile = await wmeSDK.DataModel.Users.getUserProfile({ userName: userSession.userName });
+
+      document.getElementById('wazedevProfileLoading').style.display = 'none';
+      document.getElementById('wazedevProfileData').style.display = 'block';
+      document.getElementById('wazedevEditsByType').style.display = 'block';
+
+      document.getElementById('wazedevTotalEdits').textContent = userProfile.totalEditCount.toLocaleString();
+      const todayEdits = userProfile.dailyEditCount[userProfile.dailyEditCount.length - 1] || 0;
+      document.getElementById('wazedevTodayEdits').textContent = todayEdits;
+
+      const editTypes = userProfile.editCountByType;
+      document.getElementById('wazedevSegments').textContent = editTypes.segments.toLocaleString();
+      document.getElementById('wazedevVenues').textContent = editTypes.venues.toLocaleString();
+      document.getElementById('wazedevMapProblems').textContent = editTypes.mapProblems.toLocaleString();
+      document.getElementById('wazedevUpdateRequests').textContent = editTypes.updateRequests.toLocaleString();
+      document.getElementById('wazedevPlaceUpdateRequests').textContent = editTypes.placeUpdateRequests.toLocaleString();
+      document.getElementById('wazedevSegmentHouseNumbers').textContent = editTypes.segmentHouseNumbers.toLocaleString();
+
+      console.log(`${SCRIPT_NAME}: Profile data loaded successfully`);
+    } catch (error) {
+      console.error(`${SCRIPT_NAME}: Error fetching user profile:`, error);
+      document.getElementById('wazedevProfileLoading').textContent = 'Error loading profile data';
+    }
+
+    // Setup event handlers for checkboxes
+    setupEventHandlers();
+
+    // Add the Layer to the Map!
+    wmeSDK.Map.addLayer({
+      layerName: SELECTED_LAYER_NAME,
+      styleRules: [
         {
-            let style = {strokeColor: "red", strokeLinecap: "round", strokeWidth: 12, fill: false};
+          style: {
+            strokeColor: 'red', // Highlight color (red)
+            strokeWidth: 12, // Thickness (12px)
+            strokeLinecap: 'round', // Rounded ends
+            fillOpacity: 0, // No fill needed for lines
+          },
+        },
+      ],
+    });
 
-            let geo = W.selectionManager.selectedItems[W.selectionManager.selectedItems.length-1].model.geometry.clone();
-            var feature = new OpenLayers.Feature.Vector(geo, {}, style);
-            wazedevSelectedLayer.addFeatures([feature]);
-        }
-        else
-            wazedevSelectedLayer.removeAllFeatures();
-    }
+    onEnabledCheckboxChanged(settings.Enabled); // Activate script effect if previously enabled
 
-    function setChecked(checkboxId, checked) {
-        $('#' + checkboxId).prop('checked', checked);
-    }
-
-    function saveSettings() {
-        if (localStorage) {
-            var localsettings = {
-                Enabled: settings.Enabled
-            };
-
-            localStorage.setItem("wavedev_Settings", JSON.stringify(localsettings));
-        }
-    }
-
-    function loadSettings() {
-        var loadedSettings = $.parseJSON(localStorage.getItem("wavedev_Settings"));
-        var defaultSettings = {
-            Enabled: false,
-        };
-        settings = loadedSettings ? loadedSettings : defaultSettings;
-        for (var prop in defaultSettings) {
-            if (!settings.hasOwnProperty(prop))
-                settings[prop] = defaultSettings[prop];
-        }
-
-    }
-
-    bootstrap();
+    console.log(`${SCRIPT_NAME}: Settings initialized!`);
+  }
 })();
 ```
+
+# Use a Modern code editors like VS Code, WebStorm, and many browser-based IDEs?
+
+Then check out the final version of the script wiht JSDOC support [here!](Final-vsCode-with-JSDOC)
