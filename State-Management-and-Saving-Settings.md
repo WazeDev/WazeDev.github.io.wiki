@@ -1,5 +1,3 @@
-# State Management and Saving Settings
-
 As your WME scripts grow more complex, you'll want to give users control over how they behave. Most scripts include settings that users can toggle on/off, configure thresholds, or customize behavior. Without proper state management, users would have to reconfigure their preferences every time they reload WME - a poor user experience.
 
 In this section, we'll build a robust settings system that:
