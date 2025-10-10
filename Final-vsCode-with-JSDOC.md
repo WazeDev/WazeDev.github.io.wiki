@@ -125,7 +125,7 @@ With JSDoc comments added, modern editors provide:
 - Most modern browser editors support basic JSDoc IntelliSense
 - May have limited features compared to desktop editors
 
-# Below is out complete script with JSDOC support
+# Below is the complete script with JSDOC support
 
 ```javascript
 // ==UserScript==
