@@ -1,5 +1,3 @@
-# Creating Our Tab
-
 Now that your script loads properly, let's create a user interface where users can interact with your script. The WME SDK provides several UI locations, but the **sidebar tab** is the most common and user-friendly option.
 
 ## Why Use Sidebar Tabs?
