@@ -1,5 +1,3 @@
-# Interacting with the SDK
-
 With your tab ready, let's display user information by using the SDK. This will demonstrate how to:
 - Fetch data from the WME SDK
 - Handle asynchronous operations 
