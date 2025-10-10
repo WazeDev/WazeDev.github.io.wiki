@@ -1,13 +1,11 @@
-* [Home](https://github.com/WazeDev/WazeDev.github.io/wiki)
-* [Your first script(tutorial)](https://github.com/WazeDev/WazeDev.github.io/wiki/Starting-your-script)
-* [Create a tab](https://github.com/WazeDev/WazeDev.github.io/wiki/Creating-our-tab)
-* [Interacting with W](https://github.com/WazeDev/WazeDev.github.io/wiki/Interacting-with-W)
-* [Drawing our lines](https://github.com/WazeDev/WazeDev.github.io/wiki/Drawing-our-lines)
+* [Home](Home)
+* [Your first script(tutorial)](Starting-your-script)
+* [Create a tab](Creating-our-tab)
+* [Interacting with SDK](Interacting-with-SDK)
+* [State Management](State-Management-and-Saving-Settings)
+* [Drawing our lines](Drawing-our-lines)
+* [Final Script with JSDOC!](Final-vsCode-with-JSDOC)
 
 ***
-
-* [Waze Object Reference Sheet](https://github.com/WazeDev/WazeDev.github.io/wiki/Waze-object-references)
-
-***
-* [Tools for code editing](https://github.com/WazeDev/WazeDev.github.io/wiki/Tools-for-code-editing)
-* [Using an external code editor with Tampermonkey](https://github.com/WazeDev/WazeDev.github.io/wiki/Using-an-external-code-editor-with-Tampermonkey)
+* [Tools for code editing](Tools-for-code-editing)
+* [Using an external code editor with Tampermonkey](/wiki/Using-an-external-code-editor-with-Tampermonkey)
